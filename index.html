@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Samir Income BD</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120a2e;--card:#1e1347;--c1:#ff3d81;--c2:#ffb800;--c3:#00e0b8;--c4:#7c5cff;--tx:#fff;--mut:#a99bd6}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Hind Siliguri',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;padding-bottom:84px;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 15% 0,#ff3d8133,transparent 45%),radial-gradient(circle at 90% 30%,#00e0b822,transparent 40%);pointer-events:none}
+#load{position:fixed;inset:0;z-index:99;background:linear-gradient(135deg,#2a0f6b,#ff3d81,#ffb800);background-size:300% 300%;animation:bg 4s ease infinite;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .6s}
+@keyframes bg{50%{background-position:100% 100%}}
+.coin{width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff3b0,#ffb800 55%,#b87400);display:grid;place-items:center;font-size:44px;font-weight:700;color:#7a4a00;animation:spinc 1.6s linear infinite;box-shadow:0 0 40px #ffb800aa}
+@keyframes spinc{to{transform:rotateY(360deg)}}
+.bar{width:200px;height:8px;border-radius:9px;background:#ffffff40;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#fff;animation:fill 2.2s ease forwards}
+@keyframes fill{to{width:100%}}
+header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;background:#120a2ecc;backdrop-filter:blur(10px)}
+header b{font-size:20px;background:linear-gradient(90deg,var(--c2),var(--c1));-webkit-background-clip:text;color:transparent}
+.bal{background:linear-gradient(90deg,var(--c3),var(--c4));padding:6px 14px;border-radius:20px;font-weight:700}
+main{padding:14px;position:relative}
+.tab{display:none;animation:in .35s}.tab.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:14px;border:1px solid #ffffff14}
+.hero{background:linear-gradient(135deg,var(--c4),var(--c1));text-align:center}
+.hero h1{font-size:34px}.hero p{opacity:.85}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{border-radius:18px;padding:14px;text-align:center}
+.stat b{display:block;font-size:22px}
+.g1{background:linear-gradient(135deg,#ff3d81,#ff8a5c)}.g2{background:linear-gradient(135deg,#00e0b8,#00a3ff)}.g3{background:linear-gradient(135deg,#ffb800,#ff6b00)}.g4{background:linear-gradient(135deg,#7c5cff,#c05cff)}
+button,.btn{border:0;border-radius:14px;padding:13px 18px;font:700 16px 'Hind Siliguri';color:#fff;background:linear-gradient(90deg,var(--c1),var(--c2));width:100%;cursor:pointer;transition:transform .15s}
+button:active{transform:scale(.96)}button:disabled{opacity:.5}
+.sm{width:auto;padding:8px 14px;font-size:14px}
+input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #ffffff30;background:#120a2e;color:#fff;font:16px 'Hind Siliguri';margin-bottom:10px}
+#wheelBox{position:relative;width:min(86vw,320px);margin:8px auto 16px}
+#wheel{width:100%;border-radius:50%;box-shadow:0 0 0 8px #ffb800,0 0 40px #ff3d81aa;transition:transform 5s cubic-bezier(.12,.75,.1,1)}
+#pin{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:34px;filter:drop-shadow(0 2px 4px #000)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #ffffff12}
+.row:last-child{border:0}
+.rk{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:#ffffff22}
+.r1{background:#ffb800}.r2{background:#c0c0d0;color:#222}.r3{background:#cd7f32}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;background:#1e1347f2;backdrop-filter:blur(12px);padding:6px 4px calc(env(safe-area-inset-bottom,0px) + 6px);border-top:1px solid #ffffff18}
+nav a{flex:1;text-align:center;font-size:12px;color:var(--mut);padding:6px 0;cursor:pointer}
+nav a span{display:block;font-size:22px}nav a.on{color:var(--c2)}
+#toast{position:fixed;left:50%;top:70px;transform:translate(-50%,-30px);background:#00e0b8;color:#032;padding:11px 20px;border-radius:30px;font-weight:700;opacity:0;transition:.3s;z-index:90;max-width:90%;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.err{background:#ff3d81;color:#fff}
+#ov{position:fixed;inset:0;background:#000000e0;z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
+#ov .big{font-size:80px;font-weight:700;color:var(--c2)}
+.pill{font-size:12px;padding:3px 10px;border-radius:20px;background:#ffffff22}
+.ok{color:var(--c3)}.pe{color:var(--c2)}.no{color:var(--c1)}
+.notice{background:#ffb80022;border:1px solid #ffb80066;color:#ffd666;border-radius:14px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+#ban{position:fixed;inset:0;background:var(--bg);z-index:95;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:22px}
+#sov{position:fixed;inset:0;background:#000000e0;z-index:85;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
+#authBox{position:fixed;inset:0;z-index:88;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px;overflow:auto}
+#authBox .box{background:var(--card);border-radius:24px;padding:24px;width:min(100%,380px);border:1px solid #ffffff18;text-align:center}
+#authBox h1{font-size:26px;background:linear-gradient(90deg,var(--c2),var(--c1));-webkit-background-clip:text;color:transparent;margin:6px 0 4px}
+.atabs{display:flex;gap:8px;margin:16px 0}
+.atabs a{flex:1;padding:10px;border-radius:12px;background:#ffffff14;font-weight:700;cursor:pointer}
+.atabs a.on{background:linear-gradient(90deg,var(--c1),var(--c2))}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="load"><div class="coin">৳</div><h2 id="ltitle">Samir Income BD</h2><div class="bar"><i></i></div></div>
+<div id="ban"></div>
+<div id="toast"></div>
+<div id="ov"><div>বিজ্ঞাপন দেখা হচ্ছে... অ্যাপে ফিরে থাকুন</div><div class="big" id="cd">10</div><button class="sm" onclick="cancelAd()">বাতিল</button></div>
+<div id="sov"><div>🎁 বিজ্ঞাপন দেখে চালিয়ে যান</div><button id="sovBtn">অ্যাড দেখুন</button><button class="sm" onclick="document.querySelector('#sov').style.display='none'" style="background:#ffffff22">বন্ধ করুন</button></div>
+
+<div id="authBox"><div class="box"><div class="coin" style="margin:0 auto;width:64px;height:64px;font-size:32px;animation:none">৳</div><h1 id="aTitle">Samir Income BD</h1><p style="color:var(--mut)">লগইন করে ইনকাম শুরু করুন</p>
+<div class="atabs"><a id="aTl" class="on" onclick="authTab('login')">লগইন</a><a id="aTs" onclick="authTab('signup')">সাইন আপ</a></div>
+<input id="aName" placeholder="আপনার নাম" style="display:none" autocomplete="name">
+<input id="aId" placeholder="মোবাইল নম্বর বা ইউজার আইডি" autocomplete="username" autocapitalize="none">
+<input id="aPw" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password">
+<input id="aPw2" type="password" placeholder="পাসওয়ার্ড আবার দিন" style="display:none" autocomplete="new-password" onkeydown="if(event.key=='Enter')authGo()">
+<button id="aGo" onclick="authGo()">লগইন করুন</button>
+<p style="color:var(--mut);font-size:12px;margin-top:12px">পাসওয়ার্ড ভুলে গেলে অ্যাডমিনের সাথে যোগাযোগ করুন</p></div></div>
+<header><b id="appName">Samir Income BD</b><div class="bal">৳ <span id="bal">0.00</span></div></header>
+<main>
+<section id="t-home" class="tab">
+  <div id="notice"></div>
+  <div class="card hero"><p>আপনার ব্যালেন্স</p><h1>৳ <span id="bal2">0.00</span></h1><p id="hello"></p></div>
+  <div class="grid">
+    <div class="stat g1"><b id="sSpin">0</b>স্পিন</div><div class="stat g2"><b id="sAds">0</b>অ্যাড দেখা</div>
+    <div class="stat g3"><b id="sTask">0</b>টাস্ক</div><div class="stat g4"><b id="sRank">-</b>র‍্যাঙ্ক</div>
+  </div>
+  <div class="card" style="margin-top:14px"><b>দ্রুত ইনকাম</b><div class="grid" style="margin-top:10px">
+    <button onclick="go('spin')">🎡 স্পিন</button><button onclick="go('earn')">📺 অ্যাড দেখুন</button></div></div>
+  <button id="logoutBtn" class="sm" style="display:none;background:#ffffff22;margin:0 auto;display:none" onclick="logout()">🚪 লগআউট</button>
+</section>
+
+<section id="t-spin" class="tab">
+  <div class="card" style="text-align:center">
+    <div id="wheelBox"><div id="pin">🔻</div><canvas id="wheel" width="600" height="600"></canvas></div>
+    <button id="spinBtn" onclick="doSpin()">স্পিন করুন</button>
+    <p id="spinInfo" style="margin-top:10px;color:var(--mut)"></p>
+  </div>
+</section>
+
+<section id="t-earn" class="tab">
+  <div class="card"><h3>📺 অ্যাড দেখে ইনকাম</h3><p style="color:var(--mut);margin:6px 0 12px">প্রতি অ্যাডে <b id="adRw">0</b> টাকা</p>
+    <button id="adBtn" onclick="startAd()">অ্যাড দেখুন</button><p id="adInfo" style="margin-top:8px;color:var(--mut)"></p></div>
+  <div class="card"><h3>▶️ ইউটিউব সাবস্ক্রাইব</h3><div id="yt" style="margin-top:6px"></div></div>
+</section>
+
+<section id="t-wallet" class="tab">
+  <div class="card"><h3>🎁 রিডিম কোড</h3><p style="color:var(--mut);margin:6px 0 12px">কোড দিয়ে বোনাস টাকা নিন</p>
+    <input id="rc" placeholder="কোড লিখুন" style="text-transform:uppercase" autocapitalize="characters" autocomplete="off">
+    <button id="rcBtn" onclick="redeem()">রিডিম করুন</button></div>
+  <div class="card"><h3>💸 টাকা উত্তোলন</h3><p style="color:var(--mut);margin:6px 0 12px">সর্বনিম্ন ৳<span id="minW">0</span></p>
+    <select id="wm"></select><input id="wn" type="tel" placeholder="অ্যাকাউন্ট নম্বর"><input id="wa" type="number" placeholder="পরিমাণ (টাকা)">
+    <button onclick="withdraw()">উত্তোলনের অনুরোধ</button></div>
+  <div class="card"><h3>ইতিহাস</h3><div id="hist"><p style="color:var(--mut)">কিছু নেই</p></div></div>
+</section>
+
+<section id="t-rank" class="tab"><div class="card"><h3>🏆 লিডারবোর্ড</h3><div id="lb"></div></div></section>
+</main>
+
+<nav id="nav" style="display:none">
+  <a data-t="home" class="on"><span>🏠</span>হোম</a><a data-t="spin"><span>🎡</span>স্পিন</a><a data-t="earn"><span>📺</span>ইনকাম</a><a data-t="wallet"><span>👛</span>ওয়ালেট</a><a data-t="rank"><span>🏆</span>র‍্যাঙ্ক</a>
+</nav>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyC_EqLsDjLuXu_KZskzqfOnF95G_J0L350",authDomain:"samir-360fd.firebaseapp.com",
+  databaseURL:"https://samir-360fd-default-rtdb.firebaseio.com",projectId:"samir-360fd",
+  storageBucket:"samir-360fd.firebasestorage.app",messagingSenderId:"724960870105",appId:"1:724960870105:web:254ce90d3c85141fd1c8c8"
+});
+const db=firebase.database(),fa=firebase.auth();
+const DEF={appName:"Samir Income BD",notice:"",minWithdraw:50,methods:["bKash","Nagad","Rocket"],spinCooldown:30,dailySpins:20,
+ adReward:0.5,adSeconds:10,adCooldown:20,dailyAds:20,ads:[],spinAds:[],spinAdEvery:1,
+ spin:[{label:"0",reward:0,weight:30,color:"#7c5cff"},{label:"1",reward:1,weight:30,color:"#ff3d81"},{label:"2",reward:2,weight:20,color:"#00c2a0"},{label:"5",reward:5,weight:12,color:"#ffb800"},{label:"10",reward:10,weight:6,color:"#00a3ff"},{label:"50",reward:50,weight:2,color:"#ff6b00"}]};
+let C=JSON.parse(JSON.stringify(DEF)),U=null,tg=window.Telegram&&Telegram.WebApp,tu=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user,uid=tu?"tg"+tu.id:null,signupName="",signupPhone="",signupId="",authMode="login",authBusy=false,booted=false,rot=0,spinning=false,adTimer=null,redeeming=false;
+const $=s=>document.querySelector(s),f2=n=>(+n||0).toFixed(2);
+function toast(m,e){const t=$("#toast");t.textContent=m;t.className="show"+(e?" err":"");clearTimeout(t._t);t._t=setTimeout(()=>t.className="",2600)}
+function go(n){document.querySelectorAll("section.tab").forEach(s=>s.classList.remove("on"));$("#t-"+n).classList.add("on");
+ document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.t==n));if(n=="rank")loadLB()}
+document.querySelectorAll("nav a").forEach(a=>a.onclick=()=>go(a.dataset.t));
+
+// ---- config (controlled by admin panel) ----
+db.ref("config").on("value",s=>{const v=s.val()||{};C={...DEF,...v};
+ if(v.spin)C.spin=Object.values(v.spin);if(v.methods)C.methods=Object.values(v.methods);if(v.ads)C.ads=Object.values(v.ads);
+ C.spinAds=v.spinAds?Object.values(v.spinAds).filter(Boolean):[];
+ $("#appName").textContent=C.appName;$("#ltitle").textContent=C.appName;document.title=C.appName;
+ $("#notice").innerHTML=C.notice?`<div class="notice">📢 ${esc(C.notice)}</div>`:"";
+ $("#adRw").textContent=C.adReward;$("#minW").textContent=C.minWithdraw;
+ $("#wm").innerHTML=C.methods.map(m=>`<option>${esc(m)}</option>`).join("");
+ drawWheel();renderYT(v.tasks||{})});
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+// ---- user ----
+function boot(){
+ if(tg){tg.ready();tg.expand();try{tg.setHeaderColor("#120a2e");tg.setBackgroundColor("#120a2e")}catch(e){}}
+ const ref=db.ref("users/"+uid);
+ ref.once("value").then(s=>{if(s.exists())return;
+  return ref.set({name:tu?((tu.first_name||"")+" "+(tu.last_name||"")).trim():(signupName||(fa.currentUser&&fa.currentUser.displayName)||"ইউজার"),username:(tu&&tu.username)||"",tgId:tu?String(tu.id):"",phone:signupPhone||"",loginId:signupId||"",balance:0,spins:0,adsWatched:0,banned:false,created:Date.now()})
+ }).then(()=>{
+ ref.on("value",s=>{U=s.val();if(!U)return;
+  if(U.banned){$("#ban").style.display="flex";$("#ban").textContent="🚫 আপনার অ্যাকাউন্ট ব্যান করা হয়েছে";}
+  $("#nav").style.display="flex";if(!tu)$("#logoutBtn").style.display="block";if(!document.querySelector("section.tab.on"))go("home");
+  $("#bal").textContent=$("#bal2").textContent=f2(U.balance);$("#hello").textContent="হ্যালো, "+U.name;
+  $("#sSpin").textContent=U.spins||0;$("#sAds").textContent=U.adsWatched||0;$("#sTask").textContent=Object.keys(U.done||{}).length;
+  renderHist();hideLoad()});
+ db.ref("users").orderByChild("balance").once("value",s=>{let a=[];s.forEach(c=>a.push(c.key));a.reverse();const i=a.indexOf(uid);$("#sRank").textContent=i<0?"-":"#"+(i+1)});
+ }).catch(e=>{toast("কানেকশন সমস্যা: "+e.message,1);hideLoad()});
+}
+function hideLoad(){setTimeout(()=>{if(!$("#load"))return;$("#load").style.opacity=0;setTimeout(()=>{const l=$("#load");if(l)l.remove()},600)},1800)}
+function addMoney(amt,field){return db.ref("users/"+uid).transaction(u=>{if(!u||u.banned)return u;u.balance=Math.round(((u.balance||0)+amt)*100)/100;if(field)u[field]=(u[field]||0)+1;return u})}
+function today(){return new Date().toISOString().slice(0,10)}
+
+// ---- spin ----
+function pick(){const t=C.spin.reduce((a,s)=>a+(+s.weight||0),0);let r=Math.random()*t;for(let i=0;i<C.spin.length;i++){r-=(+C.spin[i].weight||0);if(r<=0)return i}return 0}
+function drawWheel(){const c=$("#wheel"),x=c.getContext("2d"),n=C.spin.length,a=2*Math.PI/n;x.clearRect(0,0,600,600);
+ C.spin.forEach((s,i)=>{x.beginPath();x.moveTo(300,300);x.arc(300,300,300,i*a-Math.PI/2-a/2,(i+1)*a-Math.PI/2-a/2);x.fillStyle=s.color||"#7c5cff";x.fill();x.strokeStyle="#fff";x.lineWidth=3;x.stroke();
+  x.save();x.translate(300,300);x.rotate(i*a);x.fillStyle="#fff";x.font="bold 46px sans-serif";x.textAlign="center";x.shadowColor="#0008";x.shadowBlur=6;x.fillText("৳"+s.label,0,-210);x.restore()});
+ x.beginPath();x.arc(300,300,42,0,7);x.fillStyle="#fff";x.fill()}
+async function doSpin(){
+ if(spinning||!U)return;const now=Date.now(),cd=(C.spinCooldown||0)*1000;
+ if(U.lastSpin&&now-U.lastSpin<cd)return toast("অপেক্ষা করুন "+Math.ceil((cd-(now-U.lastSpin))/1000)+" সেকেন্ড",1);
+ const used=U.spinDay==today()?(U.spinToday||0):0;if(used>=C.dailySpins)return toast("আজকের স্পিন শেষ",1);
+ spinning=true;$("#spinBtn").disabled=true;
+ afterSpinAd(); // স্পিন বাটনে ট্যাপ করার মুহূর্তেই অ্যাড খুলবে (ক্লিক ছাড়া অটো)
+ const i=pick(),n=C.spin.length,a=360/n;rot+=360*6+(360-i*a)-(rot%360);$("#wheel").style.transform=`rotate(${rot}deg)`;
+ await db.ref("users/"+uid).update({lastSpin:now,spinDay:today(),spinToday:used+1});
+ setTimeout(async()=>{const r=+C.spin[i].reward||0;if(r>0)await addMoney(r,"spins");else await db.ref("users/"+uid+"/spins").transaction(v=>(v||0)+1);
+  toast(r>0?"🎉 আপনি জিতেছেন ৳"+r:"😅 এবার কিছু পাননি",r==0);spinning=false;$("#spinBtn").disabled=false;
+  db.ref("history/"+uid).push({type:"স্পিন",amount:r,time:Date.now()})},5200)}
+
+// ---- spin এর অ্যাড (অ্যাডমিন প্যানেল থেকে লিংক বসালেই চালু) ----
+let spinN=0;
+function afterSpinAd(){
+ const L=(C.spinAds||[]).filter(u=>/^https?:\/\//.test(u));
+ if(!L.length)return;
+ spinN++;
+ if(spinN%Math.max(1,+C.spinAdEvery||1))return;
+ const u=L[Math.floor(Math.random()*L.length)];
+ let ok=false;
+ try{if(tg&&tg.openLink){tg.openLink(u);ok=true}else ok=!!window.open(u,"_blank")}catch(e){}
+ if(!ok){$("#sovBtn").onclick=()=>{window.open(u,"_blank");$("#sov").style.display="none"};$("#sov").style.display="flex"}
+}
+
+// ---- ads ----
+function adUsed(){return U&&U.adDay==today()?(U.adToday||0):0}
+setInterval(()=>{if(!U)return;const used=U.spinDay==today()?(U.spinToday||0):0;$("#spinInfo").textContent=`আজ বাকি: ${Math.max(0,C.dailySpins-used)} টি স্পিন`;
+ const w=(C.adCooldown||0)*1000-(Date.now()-(U.lastAd||0));
+ const lim=C.dailyAds>0?"আজ বাকি: "+Math.max(0,C.dailyAds-adUsed())+" টি অ্যাড":"";
+ $("#adInfo").textContent=[w>0?"পরের অ্যাড "+Math.ceil(w/1000)+" সেকেন্ড পর":"",lim].filter(Boolean).join(" · ")},1000);
+function startAd(){if(!U||U.banned)return;
+ if(adTimer)return;
+ if(C.dailyAds>0&&adUsed()>=C.dailyAds)return toast("আজকের অ্যাড লিমিট শেষ",1);
+ const w=(C.adCooldown||0)*1000-(Date.now()-(U.lastAd||0));if(w>0)return toast("একটু অপেক্ষা করুন",1);
+ if(C.ads.length){const u=C.ads[Math.floor(Math.random()*C.ads.length)];if(/^https?:\/\//.test(u))window.open(u,"_blank")}else toast("কোনো অ্যাড সেট করা নেই (ডেমো টাইমার)");
+ let s=+C.adSeconds||10;$("#ov").style.display="flex";$("#cd").textContent=s;
+ adTimer=setInterval(()=>{if(document.hidden)return;s--;$("#cd").textContent=s;if(s<=0){clearInterval(adTimer);adTimer=null;$("#ov").style.display="none";
+  const n=adUsed()+1;
+  addMoney(+C.adReward,"adsWatched");db.ref("users/"+uid).update({lastAd:Date.now(),adDay:today(),adToday:n});db.ref("history/"+uid).push({type:"অ্যাড",amount:+C.adReward,time:Date.now()});toast("✅ ৳"+C.adReward+" যোগ হয়েছে")}},1000)}
+function cancelAd(){clearInterval(adTimer);adTimer=null;$("#ov").style.display="none"}
+
+// ---- youtube tasks ----
+function renderYT(t){const k=Object.keys(t);$("#yt").innerHTML=k.length?k.map(id=>{const x=t[id],d=U&&U.done&&U.done[id];
+ return `<div class="row"><div><b>${esc(x.title)}</b><br><span class="pill">৳${esc(x.reward)}</span></div>${d?'<span class="ok">✔ সম্পন্ন</span>':`<button class="sm" onclick="doTask('${id}','${esc(x.url)}',${+x.reward})">শুরু</button>`}</div>`}).join(""):'<p style="color:var(--mut)">কোনো টাস্ক নেই</p>';window._t=t}
+function doTask(id,url,r){if(U.done&&U.done[id])return;if(/^https?:\/\//.test(url))window.open(url,"_blank");toast("চ্যানেল সাবস্ক্রাইব করে ১৫ সেকেন্ড পর ফিরুন");
+ setTimeout(async()=>{await db.ref("users/"+uid+"/done/"+id).set(true);await addMoney(r);db.ref("history/"+uid).push({type:"ইউটিউব",amount:r,time:Date.now()});toast("✅ ৳"+r+" যোগ হয়েছে");renderYT(window._t)},15000)}
+
+// ---- redeem code ----
+async function redeem(){
+ if(redeeming||!U||U.banned)return;
+ const code=$("#rc").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"");
+ if(!code)return toast("কোড দিন",1);
+ redeeming=true;$("#rcBtn").disabled=true;
+ try{
+  const ref=db.ref("codes/"+code);
+  await ref.once("value");
+  const r=await ref.transaction(c=>{
+   if(c===null)return c;
+   if(c.active===false)return;
+   if((c.used||0)>=(c.maxUses||1))return;
+   if(c.by&&c.by[uid])return;
+   c.used=(c.used||0)+1;c.by=c.by||{};c.by[uid]=Date.now();return c});
+  const v=r.snapshot.val();
+  if(!r.committed||!v)return toast("কোড ভুল, ব্যবহার শেষ বা আগেই নেওয়া হয়েছে",1);
+  const amt=+v.amount||0;
+  await addMoney(amt);
+  db.ref("history/"+uid).push({type:"রিডিম",amount:amt,time:Date.now()});
+  $("#rc").value="";toast("🎉 ৳"+amt+" যোগ হয়েছে");
+ }catch(e){toast("ব্যর্থ: "+e.message,1)}
+ finally{redeeming=false;$("#rcBtn").disabled=false}
+}
+
+// ---- wallet ----
+function withdraw(){const a=+$("#wa").value,m=$("#wm").value,n=$("#wn").value.trim();
+ if(!n||!a)return toast("সব তথ্য দিন",1);if(a<C.minWithdraw)return toast("সর্বনিম্ন ৳"+C.minWithdraw,1);if(a>(U.balance||0))return toast("ব্যালেন্স যথেষ্ট নয়",1);
+ db.ref("users/"+uid+"/balance").transaction(b=>(b||0)>=a?Math.round((b-a)*100)/100:undefined).then(r=>{if(!r.committed)return toast("ব্যর্থ",1);
+  db.ref("withdrawals").push({uid,name:U.name,phone:U.phone||"",tg:U.username||"",amount:a,method:m,number:n,status:"pending",time:Date.now()});toast("অনুরোধ পাঠানো হয়েছে ✅");$("#wa").value=""})}
+function renderHist(){db.ref("withdrawals").orderByChild("uid").equalTo(uid).limitToLast(15).once("value",s=>{let a=[];s.forEach(c=>a.push(c.val()));a.reverse();
+ const st={pending:["pe","অপেক্ষমাণ"],paid:["ok","পরিশোধিত"],rejected:["no","বাতিল"]};
+ if(a.length)$("#hist").innerHTML=a.map(w=>`<div class="row"><div><b>৳${w.amount}</b> · ${esc(w.method)}<br><small style="color:var(--mut)">${new Date(w.time).toLocaleString("bn-BD")}</small></div><span class="${st[w.status][0]}">${st[w.status][1]}</span></div>`).join("")})}
+
+// ---- leaderboard ----
+function loadLB(){db.ref("users").orderByChild("balance").limitToLast(20).once("value",s=>{let a=[];s.forEach(c=>{const v=c.val();if(!v.banned&&!v.hidden)a.push({id:c.key,...v})});a.reverse();
+ $("#lb").innerHTML=a.map((u,i)=>`<div class="row"><div style="display:flex;gap:10px;align-items:center"><div class="rk r${i+1}">${i+1}</div><b>${esc(u.name)}${u.id==uid?" (আপনি)":""}</b></div><span class="pill" style="background:#00e0b833">৳${f2(u.balance)}</span></div>`).join("")})}
+
+// ---- লগইন / সাইন আপ ----
+const bn2en=t=>String(t).replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d));
+function authTab(m){authMode=m;$("#aTl").classList.toggle("on",m=="login");$("#aTs").classList.toggle("on",m=="signup");
+ $("#aName").style.display=$("#aPw2").style.display=m=="signup"?"block":"none";$("#aGo").textContent=m=="login"?"লগইন করুন":"সাইন আপ করুন";
+ $("#aPw").autocomplete=m=="login"?"current-password":"new-password";
+ $("#aPw").onkeydown=m=="login"?e=>{if(e.key=="Enter")authGo()}:null}
+authTab("login");
+function authErr(e){const c=e&&e.code||"";
+ if(c=="auth/email-already-in-use")return"এই নম্বর/আইডি দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে, লগইন করুন";
+ if(c=="auth/invalid-credential"||c=="auth/user-not-found"||c=="auth/wrong-password"||c=="auth/invalid-login-credentials")return"আইডি বা পাসওয়ার্ড ভুল";
+ if(c=="auth/weak-password")return"পাসওয়ার্ড আরও শক্ত দিন (কমপক্ষে ৬ অক্ষর)";
+ if(c=="auth/too-many-requests")return"অনেকবার চেষ্টা হয়েছে, কিছুক্ষণ পর আবার চেষ্টা করুন";
+ if(c=="auth/network-request-failed")return"ইন্টারনেট সংযোগ চেক করুন";
+ if(c=="auth/operation-not-allowed")return"সাইন আপ এখন বন্ধ আছে (অ্যাডমিন: Firebase-এ Email/Password চালু করুন)";
+ return"ব্যর্থ: "+(e&&e.message||e)}
+async function authGo(){
+ if(authBusy)return;
+ const id=bn2en($("#aId").value).trim().toLowerCase().replace(/\s+/g,""),pw=$("#aPw").value;
+ if(!/^[a-z0-9._-]{3,30}$/.test(id))return toast("আইডি/নম্বর ৩-৩০ অক্ষরের হতে হবে (ইংরেজি অক্ষর, সংখ্যা)",1);
+ if(pw.length<6)return toast("পাসওয়ার্ড কমপক্ষে ৬ অক্ষর দিন",1);
+ const email=id+"@samirincome.app";
+ authBusy=true;$("#aGo").disabled=true;
+ try{
+  if(authMode=="signup"){
+   const nm=$("#aName").value.trim();
+   if(nm.length<2)throw{message:"আপনার নাম দিন"};
+   if(pw!==$("#aPw2").value)throw{message:"দুই পাসওয়ার্ড মিলছে না"};
+   signupName=nm;signupId=id;signupPhone=/^[0-9]{10,15}$/.test(id)?id:"";
+   const r=await fa.createUserWithEmailAndPassword(email,pw);
+   try{await r.user.updateProfile({displayName:nm})}catch(e){}
+   toast("🎉 অ্যাকাউন্ট তৈরি হয়েছে");
+  }else{
+   await fa.signInWithEmailAndPassword(email,pw);
+  }
+ }catch(e){toast(e.code?authErr(e):e.message,1)}
+ finally{authBusy=false;$("#aGo").disabled=false}
+}
+function logout(){if(confirm("লগআউট করবেন?"))fa.signOut().then(()=>location.reload())}
+
+if(tu){boot()}
+else{fa.onAuthStateChanged(u=>{
+ if(u){uid=u.uid;if(!booted){booted=true;$("#authBox").style.display="none";boot()}}
+ else{booted=false;$("#authBox").style.display="flex";hideLoad()}})}
+</script>
+</body>
+</html>
